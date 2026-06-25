@@ -108,6 +108,17 @@ public final class LeakKit {
         AnyView(LeakListView(reports: LeakStore.shared.all(), embedded: true, onClose: onDismiss))
     }
 
+    /// A self-contained SwiftUI inspector with its OWN navigation bar and a
+    /// Close button — for presenting modally (`.sheet` / `.baseSheet`) where no
+    /// host navigation stack is available. `onClose` should dismiss the sheet.
+    ///
+    ///     .sheet(isPresented: $show) {
+    ///         LeakKit.shared.makeStandaloneInspectorView(onClose: { show = false })
+    ///     }
+    public func makeStandaloneInspectorView(onClose: @escaping () -> Void) -> AnyView {
+        AnyView(LeakListView(reports: LeakStore.shared.all(), embedded: false, onClose: onClose))
+    }
+
     // MARK: - Internal plumbing
 
     func emit(_ report: LeakReport) {
