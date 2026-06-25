@@ -86,8 +86,21 @@ public final class LeakKit {
         LeakTracker.shared.resetDedupe()
     }
 
-    /// Present the inspector programmatically (e.g. from a debug menu) instead
-    /// of shaking.
+    /// Present the inspector from the front-most controller — no presenter or
+    /// view-hierarchy walking needed by the caller:
+    ///
+    ///     Button("Memory Leaks") { LeakKit.shared.presentInspector() }
+    @discardableResult
+    public func presentInspector() -> Bool {
+        guard isEnabled, let presenter = LeakKitWindow.topmost() else { return false }
+        // Don't stack a second inspector on top of one already showing.
+        if presenter is LeakHostingController { return false }
+        if presenter.presentedViewController is LeakHostingController { return false }
+        return presentInspector(from: presenter)
+    }
+
+    /// Present the inspector from a specific presenter (use when you already
+    /// have the right controller, e.g. a UIKit debug screen).
     @discardableResult
     public func presentInspector(from presenter: UIViewController) -> Bool {
         guard isEnabled else { return false }

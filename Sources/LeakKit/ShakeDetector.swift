@@ -27,35 +27,13 @@ final class ShakeDetector {
     }
 
     private func present() {
-        guard let rootVC = keyWindowRootVC() else { return }
-        let top = topmostVC(from: rootVC)
+        guard let top = LeakKitWindow.topmost() else { return }
 
         guard !(top is LeakHostingController) else { return }
         if let presented = top.presentedViewController, presented is LeakHostingController { return }
 
         AudioServicesPlaySystemSound(SystemSoundID(kSystemSoundID_Vibrate))
         top.present(LeakHostingController(reports: LeakStore.shared.all()), animated: true)
-    }
-
-    private func keyWindowRootVC() -> UIViewController? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
-            .rootViewController
-    }
-
-    private func topmostVC(from root: UIViewController) -> UIViewController {
-        if let presented = root.presentedViewController {
-            return topmostVC(from: presented)
-        }
-        if let nav = root as? UINavigationController, let top = nav.topViewController {
-            return topmostVC(from: top)
-        }
-        if let tab = root as? UITabBarController, let selected = tab.selectedViewController {
-            return topmostVC(from: selected)
-        }
-        return root
     }
 }
 
